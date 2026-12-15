@@ -160,6 +160,10 @@ private:
 
   void syncRotateLabel();
 
+  // Names of the declared image transports, without the "image_transport/"
+  // prefix.
+  QList<QString> getDeclaredTransports();
+
   // Wire up the info-bar widgets, timers, and signal/slot connections.
   void setupInfoBar();
 

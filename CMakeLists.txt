@@ -38,6 +38,7 @@ set(rqt_image_view_SRCS
   src/rqt_image_view/detail/framerate_estimator.cpp
   src/rqt_image_view/detail/pixel_format.cpp
   src/rqt_image_view/detail/pixel_mapping.cpp
+  src/rqt_image_view/detail/topic_name.cpp
   src/rqt_image_view/image_view.cpp
   src/rqt_image_view/ratio_layouted_frame.cpp
 )
