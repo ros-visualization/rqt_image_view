@@ -32,7 +32,6 @@ find_package(image_transport REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(cv_bridge REQUIRED)
-find_package(ament_cmake_python REQUIRED)
 
 set(rqt_image_view_SRCS
   src/rqt_image_view/detail/framerate_estimator.cpp
