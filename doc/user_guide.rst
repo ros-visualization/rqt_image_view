@@ -21,6 +21,8 @@ How it works
          geometry_msgs/msg/Point.
 
 Each image is converted to RGB with ``cv_bridge``.
+Images with a generic encoding are also shown: ``8UC1`` in gray levels and
+``8UC3`` as RGB.
 Depth images (``16UC1`` and ``32FC1``) are scaled to 8 bits and can be shown
 with a color map.
 Then the grid lines, the rotation and the sRGB encoding are applied, in that
