@@ -122,7 +122,8 @@ Publishing click locations
 When *Publish click location* is checked, each left click on the image is
 published as a ``geometry_msgs/msg/Point``:
 
-* ``x`` and ``y`` are the pixel in the original image, before the rotation;
+* ``x`` and ``y`` are the pixel in the original image, before the rotation,
+  the same that the info bar shows;
 * ``z`` is always 0.
 
 The topic is the image topic followed by ``_mouse_left``, for example

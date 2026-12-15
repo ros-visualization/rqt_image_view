@@ -565,38 +565,37 @@ void ImageView::onMousePublish(bool checked)
 
 void ImageView::onMouseLeft(int x, int y)
 {
-  if(ui_.publish_click_location_check_box->isChecked() && !ui_.image_frame->getImage().isNull()) {
-    geometry_msgs::msg::Point clickCanvasLocation;
-    // Publish click location in pixel coordinates
-    clickCanvasLocation.x = round(static_cast<double>(x) /
-      static_cast<double>(ui_.image_frame->width()) *
-      static_cast<double>(ui_.image_frame->getImage().width()));
-    clickCanvasLocation.y = round(static_cast<double>(y) /
-      static_cast<double>(ui_.image_frame->height()) *
-      static_cast<double>(ui_.image_frame->getImage().height()));
-    clickCanvasLocation.z = 0;
-
-    geometry_msgs::msg::Point clickLocation = clickCanvasLocation;
-
-    switch (rotate_state_.load(std::memory_order_relaxed)) {
-      case ROTATE_90:
-        clickLocation.x = clickCanvasLocation.y;
-        clickLocation.y = ui_.image_frame->getImage().width() - clickCanvasLocation.x;
-        break;
-      case ROTATE_180:
-        clickLocation.x = ui_.image_frame->getImage().width() - clickCanvasLocation.x;
-        clickLocation.y = ui_.image_frame->getImage().height() - clickCanvasLocation.y;
-        break;
-      case ROTATE_270:
-        clickLocation.x = ui_.image_frame->getImage().height() - clickCanvasLocation.y;
-        clickLocation.y = clickCanvasLocation.x;
-        break;
-      default:
-        break;
-    }
-
-    pub_mouse_left_->publish(clickLocation);
+  if (!ui_.publish_click_location_check_box->isChecked() || !pub_mouse_left_) {
+    return;
   }
+
+  // Use the message and the rotation of the image on screen, like the info
+  // bar does, so that the published pixel matches the one it shows.
+  sensor_msgs::msg::Image::ConstSharedPtr msg;
+  int rotation_degrees = 0;
+  {
+    QMutexLocker lock(&latest_msg_mutex_);
+    msg = latest_msg_;
+    rotation_degrees = latest_rotation_degrees_;
+  }
+  if (!msg) {
+    return;
+  }
+  const auto pixel = detail::mapWidgetToImagePixel(
+    x, y,
+    ui_.image_frame->width(), ui_.image_frame->height(),
+    static_cast<int>(msg->width), static_cast<int>(msg->height),
+    rotation_degrees);
+  if (!pixel) {
+    return;
+  }
+
+  // Publish click location in pixel coordinates of the original image
+  geometry_msgs::msg::Point click_location;
+  click_location.x = pixel->x();
+  click_location.y = pixel->y();
+  click_location.z = 0;
+  pub_mouse_left_->publish(click_location);
 }
 
 void ImageView::onMouseMovedOnImage(int widget_x, int widget_y)
