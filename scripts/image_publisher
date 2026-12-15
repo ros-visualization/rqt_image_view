@@ -49,13 +49,15 @@ class ImagePublisher(Node):
         self.msg.data = [int(b) for b in list(self.img.flatten())]
         self.msg.height = self.img.shape[0]
         self.msg.width = self.img.shape[1]
-        self.msg.encoding = 'rgb8'
+        # OpenCV loads the image as BGR.
+        self.msg.encoding = 'bgr8'
         self.msg.step = self.img.shape[1] * self.img.shape[2]
 
     def timer_callback(self):
         self.i += 1
         self.get_logger().info('Publishing Lena: "{0}"'.format(self.i))
-        self.msg.data = self.msg.data[2:] + self.msg.data[:2]
+        # Shift the image by one pixel (3 bytes) so that it moves.
+        self.msg.data = self.msg.data[3:] + self.msg.data[:3]
         self.pub.publish(self.msg)
 
 
