@@ -27,6 +27,9 @@
        <layout class="QHBoxLayout" name="horizontalLayout_3">
         <item>
          <widget class="QComboBox" name="topics_combo_box">
+          <property name="toolTip">
+           <string>Image topic</string>
+          </property>
           <property name="sizeAdjustPolicy">
            <enum>QComboBox::AdjustToContents</enum>
           </property>
@@ -158,6 +161,9 @@
        <layout class="QHBoxLayout" name="horizontalLayout">
         <item>
          <widget class="QCheckBox" name="publish_click_location_check_box">
+          <property name="toolTip">
+           <string>Publish the location of left clicks on the image as geometry_msgs/msg/Point</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -173,7 +179,7 @@
         <item>
          <widget class="QCheckBox" name="smooth_image_check_box">
           <property name="toolTip">
-           <string>Dynamic depth range</string>
+           <string>Smooth the image when it is scaled</string>
           </property>
           <property name="text">
            <string>Smooth scaling</string>
@@ -192,6 +198,9 @@
         </item>
         <item>
          <widget class="QPushButton" name="rotate_left_push_button">
+          <property name="toolTip">
+           <string>Rotate left by 90°</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -214,6 +223,9 @@
         </item>
         <item>
          <widget class="QPushButton" name="rotate_right_push_button">
+          <property name="toolTip">
+           <string>Rotate right by 90°</string>
+          </property>
           <property name="text">
            <string/>
           </property>
@@ -226,6 +238,9 @@
         </item>
         <item>
          <widget class="QComboBox" name="color_scheme_combo_box">
+          <property name="toolTip">
+           <string>Color map for depth images</string>
+          </property>
           <property name="sizeAdjustPolicy">
            <enum>QComboBox::AdjustToContents</enum>
           </property>
