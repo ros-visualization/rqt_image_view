@@ -111,8 +111,8 @@ decompresses it.
   ``ros2 topic list``.
 * The list is read when the plugin starts and when you press *Refresh topics*.
   If a topic is published later, press the button.
-* On the command line, pass the base topic, for example ``/camera/image``,
-  and choose the transport from the list.
+* On the command line, pass the topic as it is shown in the list, for example
+  ``/camera/image/compressed`` to use the ``compressed`` transport.
 * The subscription uses the *sensor data* QoS: best effort, so it receives
   images from both reliable and best effort publishers.
 

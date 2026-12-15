@@ -40,6 +40,7 @@
 #include <pluginlib/class_list_macros.hpp>
 #include <rqt_image_view/detail/pixel_format.hpp>
 #include <rqt_image_view/detail/pixel_mapping.hpp>
+#include <rqt_image_view/detail/topic_name.hpp>
 #include <rqt_image_view/image_view.hpp>
 #include <rqt_image_view/linear_to_srgb.hpp>
 #include <sensor_msgs/image_encodings.hpp>
@@ -311,21 +312,7 @@ void ImageView::updateTopicList()
   message_sub_types.insert("sensor_msgs/CompressedImage");
   message_sub_types.insert("sensor_msgs/msg/CompressedImage");
 
-  // get declared transports
-  QList<QString> transports;
-  image_transport::ImageTransport it{*node_};
-  std::vector<std::string> declared = it.getDeclaredTransports();
-  for (std::vector<std::string>::const_iterator it = declared.begin(); it != declared.end(); it++) {
-    // qDebug("ImageView::updateTopicList() declared transport '%s'", it->c_str());
-    QString transport = it->c_str();
-
-    // strip prefix from transport name
-    QString prefix = "image_transport/";
-    if (transport.startsWith(prefix)) {
-      transport = transport.mid(prefix.length());
-    }
-    transports.append(transport);
-  }
+  QList<QString> transports = getDeclaredTransports();
 
   QString selected = ui_.topics_combo_box->currentText();
 
@@ -342,6 +329,23 @@ void ImageView::updateTopicList()
 
   // restore previous selection
   selectTopic(selected);
+}
+
+QList<QString> ImageView::getDeclaredTransports()
+{
+  QList<QString> transports;
+  image_transport::ImageTransport it{*node_};
+  for (const std::string & declared : it.getDeclaredTransports()) {
+    QString transport = QString::fromStdString(declared);
+
+    // strip prefix from transport name
+    const QString prefix = "image_transport/";
+    if (transport.startsWith(prefix)) {
+      transport = transport.mid(prefix.length());
+    }
+    transports.append(transport);
+  }
+  return transports;
 }
 
 namespace
@@ -426,11 +430,15 @@ void ImageView::selectTopic(const QString & topic)
 {
   int index = ui_.topics_combo_box->findText(topic);
   if (index == -1) {
-    // add topic name to list if not yet in
-    QString label(topic);
+    // The topic is not in the list yet, for example when it comes from the
+    // command line before the topics are discovered. A transport topic like
+    // "/camera/image/compressed" must be stored as "/camera/image compressed"
+    // so that it is subscribed with that transport and not as a raw image.
+    const QString data = detail::topicToItemData(topic, getDeclaredTransports());
+    QString label(data);
     label.replace(" ", "/");
-    ui_.topics_combo_box->addItem(label, QVariant(topic));
-    index = ui_.topics_combo_box->findText(topic);
+    ui_.topics_combo_box->addItem(label, QVariant(data));
+    index = ui_.topics_combo_box->findData(QVariant(data));
   }
   ui_.topics_combo_box->setCurrentIndex(index);
 }
