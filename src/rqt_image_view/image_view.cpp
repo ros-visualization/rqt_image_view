@@ -854,16 +854,12 @@ void ImageView::callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & ms
     cv_bridge::CvImageConstPtr cv_ptr = cv_bridge::toCvShare(msg,
         sensor_msgs::image_encodings::RGB8);
     conversion_mat_ = cv_ptr->image;
-
-    if (num_gridlines_ > 0) {
-      overlayGrid();
-    }
   } catch (cv_bridge::Exception & e) {
     try {
       // If we're here, there is no conversion that makes sense,
       // but let's try to imagine a few first
       cv_bridge::CvImageConstPtr cv_ptr = cv_bridge::toCvShare(msg);
-      if (msg->encoding == "CV_8UC3") {
+      if (msg->encoding == sensor_msgs::image_encodings::TYPE_8UC3) {
         // assuming it is rgb
         conversion_mat_ = cv_ptr->image;
       } else if (msg->encoding == "8UC1") {
@@ -913,6 +909,13 @@ void ImageView::callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & ms
       ui_.image_frame->setImage(QImage());
       return;
     }
+  }
+
+  // Draw the grid on every kind of image. Work on a copy: cv_bridge may share
+  // the memory of the received message.
+  if (num_gridlines_ > 0) {
+    conversion_mat_ = conversion_mat_.clone();
+    overlayGrid();
   }
 
   // Handle rotation (apply the snapshot taken at the top of this callback).
