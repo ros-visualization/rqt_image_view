@@ -121,3 +121,22 @@ TEST(MapWidgetToImagePixel, FrameDownscaledFromImageStillMaps)
   EXPECT_EQ(p->x(), 80);
   EXPECT_EQ(p->y(), 60);
 }
+
+TEST(MapWidgetToImagePixel, UpscaledRightAndBottomEdgesStayInside)
+{
+  // Image 320×240 shown at 651×488: the last widget column and row are still
+  // the last image pixel, not one past it.
+  const auto p = mapWidgetToImagePixel(650, 487, 651, 488, 320, 240, 0);
+  ASSERT_TRUE(p.has_value());
+  EXPECT_EQ(p->x(), 319);
+  EXPECT_EQ(p->y(), 239);
+}
+
+TEST(MapWidgetToImagePixel, PixelIsTruncatedNotRounded)
+{
+  // Widget column 1 of a 2× upscaled image is still image pixel 0.
+  const auto p = mapWidgetToImagePixel(1, 1, 640, 480, 320, 240, 0);
+  ASSERT_TRUE(p.has_value());
+  EXPECT_EQ(p->x(), 0);
+  EXPECT_EQ(p->y(), 0);
+}
