@@ -292,9 +292,12 @@ void ImageView::restoreSettings(
   }
   syncRotateLabel();
 
-  // set default color scheme to Gray
-  ui_.color_scheme_combo_box->setCurrentIndex(ui_.color_scheme_combo_box->findText("Gray"));
-  ui_.color_scheme_combo_box->setCurrentText("Gray");
+  // restore the color scheme, or use Gray if the saved one is not valid
+  int color_scheme_index = instance_settings.value("color_scheme", -1).toInt();
+  if (color_scheme_index < 0 || color_scheme_index >= ui_.color_scheme_combo_box->count()) {
+    color_scheme_index = ui_.color_scheme_combo_box->findText("Gray");
+  }
+  ui_.color_scheme_combo_box->setCurrentIndex(color_scheme_index);
 
   const bool show_info_bar = instance_settings.value("show_info_bar", false).toBool();
   ui_.info_bar_toggle_button->setChecked(show_info_bar);
