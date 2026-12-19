@@ -111,7 +111,6 @@ pluginlib_export_plugin_description_file(rqt_gui "plugin.xml")
 
 # Export old-style CMake variables
 ament_export_include_directories("include/${PROJECT_NAME}")
-ament_export_libraries(${PROJECT_NAME})
 
 # Export new-style CMake variables
 ament_export_targets(${PROJECT_NAME})
