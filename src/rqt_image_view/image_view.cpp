@@ -475,6 +475,11 @@ void ImageView::onTopicChanged(int index)
     const image_transport::TransportHints hints(*node_, transport.toStdString());
     try {
       auto subscription_options = rclcpp::SubscriptionOptions();
+
+      if (transport == "raw") {
+        subscription_options.acceptable_buffer_backends = "any";
+      }
+
       // TODO(jacobperron): Enable once ROS CLI args are supported
       // https://github.com/ros-visualization/rqt/issues/262
       // subscription_options.qos_overriding_options =
@@ -827,7 +832,7 @@ void ImageView::overlayGrid()
   }
 }
 
-void ImageView::callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & msg)
+void ImageView::callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & img_msg)
 {
   // Framerate tracks every arrival regardless of whether the message is
   // displayable (a publisher whose stream is "broken" still has a measurable
@@ -848,6 +853,27 @@ void ImageView::callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & ms
   // applying sRGB encoding on top would gamma-correct false-color codes,
   // which is not meaningful.
   bool colormap_applied = false;
+
+  // Note: at this point a message could have been either received via the CPU path or with
+  //       rosidl::Buffers which are still located on the device (e.g. GPU). In the latter case,
+  //       we need to "download" those buffers in order to continue with the pure CPU processing.
+  //       Handling this download here ensures that the publisher isn't affected by our
+  //       rqt "observer".
+
+  sensor_msgs::msg::Image::ConstSharedPtr msg = img_msg;
+  if (msg->data.get_backend_type() != "cpu") {
+    auto copy = std::make_shared<sensor_msgs::msg::Image>();
+    copy->header = msg->header;
+    copy->height = msg->height;
+    copy->width = msg->width;
+    copy->encoding = msg->encoding;
+    copy->is_bigendian = msg->is_bigendian;
+    copy->step = msg->step;
+
+    // download the backend buffers (agnostic of the underlying backend implementation)
+    copy->data = msg->data.to_vector();
+    msg = copy;
+  }
 
   try {
     // First let cv_bridge do its magic
