@@ -131,7 +131,7 @@ protected slots:
   virtual void updateInfoBarStats();
 
 protected:
-  virtual void callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & msg);
+  virtual void callbackImage(const sensor_msgs::msg::Image::ConstSharedPtr & img_msg);
 
   virtual void invertPixels(int x, int y);
 
